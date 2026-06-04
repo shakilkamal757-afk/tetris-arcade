@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Ett modernt retro-inspirerat Tetris pusselspel som körs direkt i webbläsaren. Byggt med ren HTML, CSS och JavaScript med synth-ljudeffekter.">
+  <title>Cyber Tetris Arcade</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Game Header -->
+  <header>
+    <h1 id="game-title">Cyber Tetris</h1>
+    <div class="subtitle">Retro Arcade Edition</div>
+  </header>
+
+  <!-- Main Interface Container -->
+  <main class="container">
+
+    <!-- Left panel (Leaderboard, Guide) -->
+    <div class="side-panel">
+      <!-- High Scores Panel -->
+      <section class="panel panel-leaderboard">
+        <h2 class="panel-title">TOP SPELARE</h2>
+        <ul id="leaderboard-list" class="leaderboard-list">
+          <li class="leaderboard-item">Laddar...</li>
+        </ul>
+      </section>
+
+      <!-- Keyboard Guide Panel -->
+      <section class="panel panel-help">
+        <h2 class="panel-title">KONTROLLER</h2>
+        <table class="controls-guide">
+          <tr>
+            <td class="key-label">← →</td>
+            <td>Flytta Block</td>
+          </tr>
+          <tr>
+            <td class="key-label">↑</td>
+            <td>Rotera</td>
+          </tr>
+          <tr>
+            <td class="key-label">↓</td>
+            <td>Mjuksläpp (Soft Drop)</td>
+          </tr>
+          <tr>
+            <td class="key-label">Mellanslag</td>
+            <td>Direktfall (Hard Drop)</td>
+          </tr>
+          <tr>
+            <td class="key-label">P</td>
+            <td>Pausa / Starta</td>
+          </tr>
+          <tr>
+            <td class="key-label">R</td>
+            <td>Starta Om</td>
+          </tr>
+        </table>
+      </section>
+    </div>
+
+    <!-- Center panel (Canvas & Screen Overlays) -->
+    <section class="game-board-container" aria-label="Spelyta">
+      <!-- HTML5 Game Board Canvas -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Overlay screens -->
+      <!-- 1. Start Screen -->
+      <div id="start-screen" class="overlay active">
+        <h2 class="overlay-title" style="color: var(--accent-color); text-shadow: 0 0 15px var(--accent-glow);">CYBER
+          ARCADE</h2>
+        <div class="overlay-info">
+          Tryck på knappen nedan för att starta spelet och aktivera ljuden.
+        </div>
+        <button class="btn" onclick="window.gameInstance.start()">Starta Spel</button>
+      </div>
+
+      <!-- 2. Pause Screen -->
+      <div id="pause-screen" class="overlay">
+        <h2 class="overlay-title paused">SPEL PAUSAT</h2>
+        <div class="overlay-info">
+          Spelet är för närvarande pausat.
+        </div>
+        <button class="btn" onclick="window.gameInstance.togglePause()">Återuppta</button>
+      </div>
+
+      <!-- 3. Game Over Screen -->
+      <div id="gameover-screen" class="overlay">
+        <h2 class="overlay-title">GAME OVER</h2>
+        <div class="overlay-info">
+          Ditt resultat: <span id="gameover-score" style="color: var(--accent-color); font-weight: bold;">0</span>
+          poäng.
+        </div>
+
+        <!-- Submit High Score Form -->
+        <div class="username-form">
+          <label for="username" style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Skriv
+            in ditt namn:</label>
+          <input type="text" id="username" class="username-input" maxlength="8" placeholder="SPELARE"
+            autocomplete="off">
+          <button class="btn btn-danger" onclick="window.gameInstance.submitScore()">Spara & Startmeny</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right panel (Stats, Next Piece, Audio Toggles) -->
+    <div class="side-panel">
+      <!-- Stats Panel -->
+      <section class="panel">
+        <h2 class="panel-title">POÄNG</h2>
+        <div id="score-value" class="stat-value">0</div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">NIVÅ</h2>
+        <div id="level-value" class="stat-value">1</div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">RADER</h2>
+        <div id="lines-value" class="stat-value">0</div>
+      </section>
+
+      <!-- Next Piece Panel -->
+      <section class="panel panel-next">
+        <h2 class="panel-title">NÄSTA</h2>
+        <canvas id="next-canvas"></canvas>
+      </section>
+
+      <!-- Utility Button controls -->
+      <div class="button-row">
+        <button id="btn-audio-toggle" class="btn icon-btn"
+          onclick="const muted = window.audio.toggleMute(); this.innerText = muted ? 'LJUD: AV' : 'LJUD: PÅ';">LJUD:
+          PÅ</button>
+        <button id="btn-pause-toggle" class="btn icon-btn" onclick="window.gameInstance.togglePause()">PAUS</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Controls Grid -->
+  <section class="mobile-controls" aria-label="Touchkontroller för mobil">
+    <button id="btn-rotate" class="mobile-btn m-rotate">↻</button>
+    <button id="btn-left" class="mobile-btn m-left">←</button>
+    <button id="btn-down" class="mobile-btn m-down">↓</button>
+    <button id="btn-right" class="mobile-btn m-right">→</button>
+    <button id="btn-drop" class="mobile-btn m-drop">Släpp Block (Drop)</button>
+  </section>
+
+  <!-- Game Info Footer -->
+  <footer>
+    &copy; 2026 Cyber Tetris Arcade. Skolprojekt för webbutveckling.
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>
